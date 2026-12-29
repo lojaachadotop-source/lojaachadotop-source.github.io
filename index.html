@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP Loja Achado Top</title>
+<meta name="description" content="Sistema da Loja Achado Top para controlar vendas e estoque do Mercado Livre, da Shopee e do TikTok Shop. Demonstração com dados de exemplo.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%231f5fae%22/%3E%3Ctext x=%2232%22 y=%2241%22 font-family=%22Arial%22 font-weight=%22800%22 font-size=%2226%22 text-anchor=%22middle%22 fill=%22white%22%3EERP%3C/text%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light dark; --page: light-dark(#f6f6f4, #111111); --surface: light-dark(#ffffff, #191919); --ink: light-dark(#191919, #efefef); --quiet: light-dark(#666666, #9c9c9c); --line: light-dark(#e3e3df, #2c2c2c); --strong-line: light-dark(#c9c9c4, #444444); --accent: light-dark(#1f5fae, #7db4f5); --shopee: light-dark(#257de0, #338ced); --mercadolivre: light-dark(#f47230, #e76624); --tiktok: light-dark(#00b894, #00a888); --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); }
+a { color: var(--accent); text-underline-offset: 2px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0; font-weight: 650; }
+h2 { font-size: 16px; line-height: 1.3; margin: 0 0 12px; font-weight: 650; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.quiet { color: var(--quiet); }
+.number, td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+
+/* Page frame */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.top > div, main { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.top > div { display: flex; align-items: center; gap: 4px; min-height: 52px; flex-wrap: wrap; }
+.top strong { margin-right: 20px; }
+.top nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.top nav a { padding: 6px 12px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.top nav a:hover { background: var(--page); }
+.top nav a[aria-current] { background: var(--page); font-weight: 600; }
+.top nav span { color: var(--quiet); font-weight: 400; margin-left: 4px; font-variant-numeric: tabular-nums; }
+main { padding-top: 28px; padding-bottom: 64px; }
+main > header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+main > section { margin-bottom: 32px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+.narrow { max-width: 420px; margin: 12vh auto 0; }
+
+/* Messages and alerts */
+.messages, .alerts { list-style: none; margin: 0 0 20px; padding: 0; }
+.messages li { background: var(--surface); border: 1px solid var(--strong-line); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+.messages .error { border-color: var(--critical); }
+.alerts li { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
+.alerts li:first-child { border-top: 0; }
+.alerts a { color: var(--ink); }
+.mark { flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.mark::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--strong-line); }
+.mark.critical::before { background: var(--critical); }
+.mark.warning::before { background: var(--warning); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mark.good::before { background: var(--good); }
+.alerts .mark { width: 88px; }
+
+/* Numbers of the day */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.tiles > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.tiles dt { color: var(--quiet); font-size: 13px; }
+.tiles dd { margin: 0; }
+.tiles .value { font-size: 27px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+.tiles .note { font-size: 13px; color: var(--quiet); }
+
+/* Tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-weight: 600; color: var(--quiet); font-size: 13px; vertical-align: bottom; }
+th, td { padding: 8px 20px 8px 0; border-bottom: 1px solid var(--line); }
+th:last-child, td:last-child { padding-right: 0; }
+td { vertical-align: top; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+tfoot td, tfoot th { border-top: 1px solid var(--strong-line); border-bottom: 0; color: var(--ink); font-weight: 600; font-size: 14px; }
+.grid td, .grid th { text-align: center; padding: 5px 8px; }
+.grid th:first-child, .grid td:first-child { text-align: left; }
+
+/* Forms */
+form.row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+label { display: block; font-size: 13px; color: var(--quiet); margin-bottom: 4px; }
+input, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--strong-line); border-radius: 6px; padding: 6px 10px; height: 36px; max-width: 100%; }
+input[type="checkbox"] { height: 18px; width: 18px; padding: 0; vertical-align: middle; accent-color: var(--accent); }
+.field { margin-bottom: 14px; }
+.row .field { margin: 0; }
+.field:not(.row .field) input, .field:not(.row .field) select { width: 100%; }
+.help, .errorlist { font-size: 13px; color: var(--quiet); margin: 4px 0 0; }
+.help ul { margin: 0; padding-left: 18px; }
+.errorlist { list-style: none; padding: 0; color: var(--critical); }
+button, .button { font: inherit; font-weight: 600; height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--strong-line); background: var(--surface); color: var(--ink); cursor: pointer; }
+a.button { display: inline-flex; align-items: center; box-sizing: border-box; color: var(--ink); text-decoration: none; }
+button:hover { border-color: var(--quiet); }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.link { border: 0; background: none; height: auto; padding: 0; color: var(--accent); font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
+.top button.link { color: var(--quiet); font-size: 13px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choices { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.choices a { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 14px; }
+.choices a[aria-current] { border-color: var(--ink); font-weight: 600; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+/* Units per day */
+.chart { position: relative; }
+.legend { display: flex; gap: 18px; font-size: 13px; margin: 0 0 14px; padding: 0; list-style: none; }
+.legend li::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; background: var(--colour); }
+.shopee { --colour: var(--shopee); }
+.mercadolivre { --colour: var(--mercadolivre); }
+.tiktok { --colour: var(--tiktok); }
+.plot { position: relative; height: 220px; margin: 0 0 26px 40px; }
+.plot .axis { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.plot .axis span { position: absolute; right: 100%; margin-right: 10px; transform: translateY(-50%); font-size: 12px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.bars { position: absolute; inset: 0; display: flex; }
+.bar { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column-reverse; align-items: center; border: 0; background: none; height: 100%; padding: 0; border-radius: 0; cursor: default; }
+.bar:hover, .bar:focus-visible { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.bar i { display: block; width: calc(100% - 2px); max-width: 24px; background: var(--colour); background-clip: padding-box; border-top: 2px solid var(--surface); }
+.bar i:last-of-type { border-top: 0; border-radius: 4px 4px 0 0; }
+.bar .day { position: absolute; top: 100%; margin-top: 7px; font-size: 12px; font-weight: 400; color: var(--quiet); white-space: nowrap; }
+.bar .missing { position: absolute; bottom: 4px; font-size: 11px; color: var(--quiet); font-weight: 400; }
+.tip { position: absolute; z-index: 2; pointer-events: none; background: var(--surface); border: 1px solid var(--strong-line); border-radius: 8px; padding: 9px 12px; font-size: 13px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.14); min-width: 160px; }
+.tip b { display: block; margin-bottom: 3px; }
+.tip div { display: flex; justify-content: space-between; gap: 18px; }
+.tip div::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--colour, transparent); align-self: center; margin-right: -10px; }
+.tip span:first-child { flex: 1; }
+details summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+details[open] summary { margin-bottom: 10px; }
+
+/* The presentation around the system */
+body { font: 16px/1.55 Inter, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+.hero { background: #1f5fae; color: #fff; padding: clamp(32px, 5vw, 60px) max(4vw, 16px) 132px; }
+.hero > div, .facts > div, .frame { max-width: 1180px; margin: 0 auto; }
+.hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 14px; text-wrap: balance; }
+.hero p { font-size: 18px; margin: 0; max-width: 60ch; }
+.stage { padding: 0 max(4vw, 16px); margin-top: -96px; }
+.frame { font-size: 15px; line-height: 1.5; background: var(--page); border: 1px solid var(--strong-line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgb(10 30 60 / 0.22); }
+.frame main { padding-bottom: 32px; min-height: 560px; }
+.frame h2 { font-size: 16px; }
+.frame nav button { height: 44px; border: 0; background: none; font-weight: 500; padding: 0 14px; }
+.frame nav button[aria-current] { background: var(--page); font-weight: 700; }
+.sample { font-size: 13px; color: var(--quiet); }
+.say { position: sticky; bottom: 0; margin: 0; max-width: none; padding: 12px 24px; background: var(--ink); color: var(--page); font-size: 14px; }
+.facts { padding: clamp(40px, 6vw, 72px) max(4vw, 16px); }
+.facts > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 32px 44px; }
+.facts h2 { font-size: 22px; line-height: 1.2; font-weight: 700; margin: 0 0 12px; }
+.facts ul { margin: 0; padding-left: 18px; }
+.facts li { margin-bottom: 8px; }
+footer { background: #1f5fae; color: #fff; padding: 22px max(4vw, 16px); }
+footer p { max-width: 1180px; margin: 0 auto; font-size: 14px; }
+@media (max-width: 600px) { .top > div, .frame main { padding-inline: 14px; } .top strong { width: 100%; padding-top: 12px; } }
+</style>
+</head>
+<body>
+<div class="hero"><div>
+  <h1>ERP Loja Achado Top</h1>
+  <p>É o sistema que usamos na loja para controlar as vendas e o estoque do Mercado Livre, da Shopee e do TikTok Shop. Clique nas abas e teste os filtros. Os dados são só de exemplo.</p>
+</div></div>
+<div class="stage"><div class="frame" id="sistema">
+  <div class="top"><div>
+    <strong>Loja Achado Top</strong>
+    <nav aria-label="Telas do sistema">
+      <button type="button" data-go="/mercadolivre/" aria-current="page">Mercado Livre</button><button type="button" data-go="/">Hoje</button><button type="button" data-go="/vendas/">Vendas</button><button type="button" data-go="/estoque/">Estoque</button>
+    </nav>
+    <span class="sample">Dados de exemplo</span>
+  </div></div>
+  <main id="tela"><header> <h1>Mercado Livre</h1> <form method="post"><input type="hidden" name="acao" value="comparar"><button>Conferir agora</button></form> </header> <p class="quiet">O ERP só consulta os pedidos, não altera nada na conta. Aqui ele confere se o total de cada dia bate com a sua Lista de Vendas.</p> <section class="columns"> <div class="panel"> <h2>Loja Achado Top</h2> <p><span class="mark good">Conectada</span> <span class="quiet">Conta EXEMPLO</span></p> <p class="quiet">Última conferência: 29/12 09:30.</p> <a class="button" href="#sistema" data-out="1">Autorizar novamente</a> </div> <div class="panel"> <h2>Segunda loja</h2> <p><span class="mark warning">Não conectada</span></p> <a class="button" href="#sistema" data-out="1">Autorizar no Mercado Livre</a> </div> </section> <section class="panel"> <h2>Conferência por dia: Loja Achado Top</h2> <div class="scroll"><table> <thead><tr><th>Dia</th><th class="number">Pedidos</th><th class="number">Faturamento</th><th class="number">Unidades no Mercado Livre</th><th class="number">Unidades na sua lista</th><th>Resultado</th></tr></thead> <tbody><tr> <td class="nowrap">Ter, 29/12</td> <td class="number">9</td> <td class="number nowrap">R$ 411,10</td> <td class="number">9</td> <td class="number">–</td> <td class="nowrap"><span class="quiet">Sem lista</span></td> </tr><tr> <td class="nowrap">Seg, 28/12</td> <td class="number">33</td> <td class="number nowrap">R$ 1.736,70</td> <td class="number">33</td> <td class="number">33</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr><tr> <td class="nowrap">Dom, 27/12</td> <td class="number">28</td> <td class="number nowrap">R$ 1.572,10</td> <td class="number">29</td> <td class="number">29</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr><tr> <td class="nowrap">Sab, 26/12</td> <td class="number">26</td> <td class="number nowrap">R$ 1.472,20</td> <td class="number">28</td> <td class="number">28</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr><tr> <td class="nowrap">Sex, 25/12</td> <td class="number">41</td> <td class="number nowrap">R$ 2.105,90</td> <td class="number">41</td> <td class="number">42</td> <td class="nowrap"><span class="mark good">Bate, contando 1 un. cancelada</span></td> </tr><tr> <td class="nowrap">Qui, 24/12</td> <td class="number">31</td> <td class="number nowrap">R$ 1.656,80</td> <td class="number">32</td> <td class="number">32</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr><tr> <td class="nowrap">Qua, 23/12</td> <td class="number">32</td> <td class="number nowrap">R$ 1.691,60</td> <td class="number">34</td> <td class="number">34</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr><tr> <td class="nowrap">Ter, 22/12</td> <td class="number">32</td> <td class="number nowrap">R$ 1.531,80</td> <td class="number">32</td> <td class="number">32</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr><tr> <td class="nowrap">Seg, 21/12</td> <td class="number">40</td> <td class="number nowrap">R$ 2.095,90</td> <td class="number">41</td> <td class="number">41</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr><tr> <td class="nowrap">Dom, 20/12</td> <td class="number">25</td> <td class="number nowrap">R$ 1.282,30</td> <td class="number">27</td> <td class="number">27</td> <td class="nowrap"><span class="mark good">Bate</span></td> </tr></tbody> </table></div> <p class="quiet" style="margin:14px 0 0">O faturamento já está com os descontos do anúncio, mas sem tirar as taxas. A lista de hoje só sai amanhã.</p> </section></main>
+  <p class="say" id="aviso" role="status" hidden></p>
+</div></div>
+<div class="facts"><div>
+  <section><h2>O que ele faz no Mercado Livre</h2><ul>
+    <li>Puxa os pedidos da nossa conta: data, produto, quantidade, valor e status.</li>
+    <li>Soma as vendas do dia e confere com o nosso controle.</li>
+    <li>Mostra os dias em que os números não batem.</li>
+  </ul></section>
+  <section><h2>O que ele ainda não faz</h2><ul>
+    <li>Por enquanto não altera anúncio, preço nem estoque. Isso vem numa próxima versão.</li>
+    <li>Também não mexe em pedido ou envio, nem manda mensagem para comprador.</li>
+  </ul></section>
+  <section><h2>Segurança</h2><ul>
+    <li>O sistema só consulta os pedidos, com a autorização do próprio Mercado Livre (OAuth 2.0 com PKCE).</li>
+    <li>Não salva nome, endereço nem CPF de comprador.</li>
+    <li>As chaves de acesso ficam protegidas no computador da loja.</li>
+    <li>Só a administração da loja usa. O sistema roda no nosso computador e não fica aberto na internet, então fizemos esta página para mostrar como ele é.</li>
+  </ul></section>
+</div></div>
+<footer><p>Os pedidos, valores e produtos desta página são só exemplos.</p></footer>
+<script>
+{
+  const screen = document.getElementById("tela"), note = document.getElementById("aviso");
+  const screens = { "/mercadolivre/": screen.innerHTML };
+  const loaded = fetch("telas.json").then((answer) => answer.json()).then((list) => { for (const item of list) screens[item.path] = item.html; });
+  let now = "/mercadolivre/";
+  const say = (text) => { note.textContent = text; note.hidden = !text; };
+  const charts = () => {
+    for (const chart of screen.querySelectorAll(".chart")) {
+      const tip = chart.querySelector(".tip"), bars = chart.querySelector(".bars");
+      if (!tip || !bars) continue;
+      const show = (bar) => {
+        tip.replaceChildren(bar.querySelector("template").content.cloneNode(true));
+        tip.hidden = false;
+        const area = chart.getBoundingClientRect(), place = bar.getBoundingClientRect(), left = place.right - area.left + 8;
+        tip.style.left = `${left + tip.offsetWidth <= area.width ? left : Math.max(0, place.left - area.left - tip.offsetWidth - 8)}px`;
+        tip.style.top = `${place.top - area.top + 8}px`;
+      };
+      for (const bar of chart.querySelectorAll(".bar")) {
+        bar.addEventListener("pointerenter", () => show(bar));
+        bar.addEventListener("focus", () => show(bar));
+        bar.addEventListener("blur", () => { tip.hidden = true; });
+      }
+      bars.addEventListener("pointerleave", () => { tip.hidden = true; });
+    }
+  };
+  // One order for the filters, without the empty ones, so that each screen has one name.
+  const name = (path) => {
+    const at = new URL(path, "https://erp.invalid" + now), kept = new URLSearchParams();
+    for (const key of ["de", "ate", "loja", "canal", "situacao"]) if (at.searchParams.get(key)) kept.set(key, at.searchParams.get(key));
+    return at.pathname + (kept.size ? "?" + kept : "");
+  };
+  const go = async (path) => {
+    const wanted = name(path);
+    say("");
+    try { await loaded; } catch { say("Não deu para carregar esta tela. Atualize a página e tente de novo."); return false; }
+    if (!(wanted in screens)) { say("Essa parte não está na demonstração."); return false; }
+    now = wanted;
+    screen.innerHTML = screens[wanted];
+    for (const tab of document.querySelectorAll("[data-go]")) {
+      const mine = tab.dataset.go;
+      if (mine === "/" ? wanted === "/" : wanted.startsWith(mine)) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+    }
+    charts();
+    return true;
+  };
+  document.getElementById("sistema").addEventListener("click", (event) => {
+    const tab = event.target.closest("[data-go]"), link = event.target.closest("a[href]");
+    if (tab) go(tab.dataset.go);
+    if (!link) return;
+    event.preventDefault();
+    if (link.dataset.out) say("No sistema, esse botão abre a página de autorização do Mercado Livre."); else go(link.getAttribute("href"));
+  });
+  document.getElementById("sistema").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    if (form.method === "post") { say("Aqui na demonstração nada é salvo."); return; }
+    const values = Object.fromEntries(new FormData(form));
+    if ("busca" in values) {
+      const words = values.busca.trim().toLowerCase();
+      if (!(await go("/estoque/"))) return;
+      screen.querySelector("#busca").value = values.busca;
+      let found = 0;
+      for (const row of screen.querySelectorAll("tbody tr")) { row.hidden = !row.textContent.toLowerCase().includes(words); found += !row.hidden; }
+      if (!found) say("Nenhum produto encontrado.");
+      return;
+    }
+    if (!(await go("/vendas/?" + new URLSearchParams(values)))) say("Aqui na demonstração, use os botões de período: 7 dias, 30 dias, este mês ou mês passado.");
+  });
+}
+</script>
+</body>
+</html>
